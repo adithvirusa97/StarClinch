@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.sqlite3
+.env
+.env.*
+!.env.example
+.coverage
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+.vercel/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
