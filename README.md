@@ -57,3 +57,15 @@ Create a staff account with `python manage.py createsuperuser` inside `backend`,
 Trigger and template management requires a staff account. Template channels are `whatsapp`, `email`, and `web_push`. Use placeholders such as `{{name}}` with a matching `variable_mapping` such as `{"name": "username"}`. Supported sources are `username`, `email`, `phone`, and `trigger_name`.
 
 Rebuild the image after dependency changes with `docker compose up --build`.
+
+## Delivery providers
+
+Copy `.env.example` to `.env` and fill in your sandbox/free-tier credentials. Compose passes them to Django. For a non-Docker run, export the same variables in your shell before starting Django.
+
+- WhatsApp requires a test phone number ID, temporary access token and an approved template. Set the template's `whatsapp_template_name` and `whatsapp_language` to match Meta. Body placeholders map to positional parameters in first-appearance order.
+- Postmark requires a server token and verified sender email.
+- OneSignal requires a web app ID, REST API key and the recipient's browser subscription ID.
+
+Send a test with `POST /api/templates/<id>/test-send/` as staff. Supply the channel's recipient in JSON, for example `{"email":"you@example.com"}`, `{"phone":"+15551234567"}`, or `{"push_subscription_id":"<uuid>"}`. An optional `username` supplies the name for placeholders. Test sends work even when the template is disabled. An accepted response means the provider accepted the request; it does not confirm receipt.
+
+Provider references: [Meta](https://www.postman.com/meta/whatsapp-business-platform/request/o65u5m5/send-message-template-text), [Postmark](https://www.postmarkapp.com/developer/api/email-api), [OneSignal](https://documentation.onesignal.com/reference/create-message).

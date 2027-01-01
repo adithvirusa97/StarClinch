@@ -6,6 +6,13 @@ services:
     environment:
       DJANGO_DEBUG: "true"
       SQLITE_PATH: /data/db.sqlite3
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      PHONE_NUMBER_ID: ${PHONE_NUMBER_ID:-}
+      WHATSAPP_GRAPH_VERSION: ${WHATSAPP_GRAPH_VERSION:-v23.0}
+      POSTMARKAPP_TOKEN: ${POSTMARKAPP_TOKEN:-}
+      POSTMARK_FROM_EMAIL: ${POSTMARK_FROM_EMAIL:-}
+      ONESIGNAL_APP_ID: ${ONESIGNAL_APP_ID:-}
+      ONESIGNAL_REST_API_KEY: ${ONESIGNAL_REST_API_KEY:-}
     volumes:
       - ./backend:/app:ro
       - django_data:/data

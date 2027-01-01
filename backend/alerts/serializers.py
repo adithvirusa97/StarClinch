@@ -38,3 +38,19 @@ class NotificationTemplateSerializer(serializers.ModelSerializer):
                 exc.message_dict if hasattr(exc, "message_dict") else exc.messages
             ) from exc
         return attrs
+
+
+class TestSendSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150, required=False)
+    email = serializers.EmailField(required=False)
+    phone = serializers.RegexField(regex=r"^\+[1-9]\d{7,14}$", required=False)
+    push_subscription_id = serializers.UUIDField(required=False)
+
+    def validate(self, attrs):
+        channel = self.context["template"].channel
+        required = {"email": "email", "whatsapp": "phone", "web_push": "push_subscription_id"}[channel]
+        if required not in attrs:
+            raise serializers.ValidationError({required: "This field is required for this channel."})
+        if "push_subscription_id" in attrs:
+            attrs["push_subscription_id"] = str(attrs["push_subscription_id"])
+        return attrs

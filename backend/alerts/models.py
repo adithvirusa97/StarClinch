@@ -56,3 +56,18 @@ class NotificationTemplate(models.Model):
 
     def __str__(self):
         return f"{self.trigger} / {self.get_channel_display()}"
+
+
+class DeliveryAttempt(models.Model):
+    class Status(models.TextChoices):
+        ACCEPTED = "accepted", "Accepted"
+        FAILED = "failed", "Failed"
+
+    template = models.ForeignKey(
+        NotificationTemplate, on_delete=models.SET_NULL, null=True, related_name="delivery_attempts"
+    )
+    channel = models.CharField(max_length=20, choices=Channel.choices)
+    status = models.CharField(max_length=20, choices=Status.choices)
+    provider_message_id = models.CharField(max_length=255, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
