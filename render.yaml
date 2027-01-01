@@ -34,6 +34,12 @@ services:
         sync: false
       - key: WHATSAPP_GRAPH_VERSION
         value: v23.0
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
       - key: POSTMARKAPP_TOKEN
         sync: false
       - key: POSTMARK_FROM_EMAIL

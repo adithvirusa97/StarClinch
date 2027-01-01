@@ -133,3 +133,13 @@ The repository includes a Render Blueprint in `render.yaml` and a Vercel configu
 Render runs migrations at startup. Production requires `DATABASE_URL` and a non-default Django secret. Keep provider tokens in Render environment variables and never in Vercel's public `VITE_` variables.
 
 See [the assessment demo checklist](docs/assessment-demo.md) for the final manual walkthrough. Deployment and actual message receipt require your accounts.
+
+## Brevo free-tier email
+
+To use Brevo instead of Postmark, verify a sender in Brevo and set
+`EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, and `BREVO_FROM_EMAIL` on the backend.
+The sender address must match the verified sender. Keep the API key out of
+frontend variables and Git. Brevo's transactional endpoint is documented in
+the [Brevo API reference](https://developers.brevo.com/reference/send-transac-email).
+Postmark sandbox servers do not deliver to inboxes, so Brevo's free plan is
+useful for an inbox-based assessment demonstration.

@@ -53,6 +53,10 @@ def render(template, values):
 
 
 def send_email(template, recipient, subject, body, values):
+    if settings.EMAIL_PROVIDER == "brevo":
+        return send_brevo(template, recipient, subject, body)
+    if settings.EMAIL_PROVIDER != "postmark":
+        raise DeliveryError("Unsupported email provider.")
     if not settings.POSTMARKAPP_TOKEN or not settings.POSTMARK_FROM_EMAIL:
         raise DeliveryError("Postmark is not configured.")
     if not recipient.get("email"):
@@ -69,6 +73,24 @@ def send_email(template, recipient, subject, body, values):
     if result.get("ErrorCode", 0) != 0 or not result.get("MessageID"):
         raise DeliveryError("Postmark rejected the message.")
     return result["MessageID"]
+
+
+def send_brevo(template, recipient, subject, body):
+    if not settings.BREVO_API_KEY or not settings.BREVO_FROM_EMAIL:
+        raise DeliveryError("Brevo is not configured.")
+    if not recipient.get("email"):
+        raise DeliveryError("An email recipient is required.")
+    result = post_json("https://api.brevo.com/v3/smtp/email", {
+        "api-key": settings.BREVO_API_KEY,
+    }, {
+        "sender": {"email": settings.BREVO_FROM_EMAIL, "name": "SignalDesk"},
+        "to": [{"email": recipient["email"]}],
+        "subject": subject or template.trigger.name,
+        "textContent": body,
+    })
+    if not result.get("messageId"):
+        raise DeliveryError("Brevo rejected the message.")
+    return result["messageId"]
 
 
 def send_whatsapp(template, recipient, subject, body, values):
