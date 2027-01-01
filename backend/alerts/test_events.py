@@ -65,6 +65,26 @@ class WebsiteEventTests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertFalse(get_user_model().objects.get(username="grace").is_staff)
 
+    def test_registration_rejects_duplicate_email_case_insensitively(self):
+        response = self.client.post("/api/auth/register/", {
+            "username": "another", "email": "ADA@Example.com", "password": "strong-password-456",
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
+        self.assertFalse(get_user_model().objects.filter(username="another").exists())
+
+    def test_profile_rejects_another_users_email(self):
+        other = get_user_model().objects.create_user(username="other", email="other@example.com")
+        self.client.force_authenticate(user=other)
+        response = self.client.patch("/api/auth/profile/", {"email": "ADA@example.com"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
+        other.refresh_from_db()
+        self.assertEqual(other.email, "other@example.com")
+        self.assertEqual(self.client.patch("/api/auth/profile/", {
+            "email": "other@example.com",
+        }, format="json").status_code, 200)
+
     def test_profile_updates_email_and_rejects_duplicate_subscription(self):
         subscription = "123e4567-e89b-12d3-a456-426614174000"
         self.client.force_authenticate(user=self.user)

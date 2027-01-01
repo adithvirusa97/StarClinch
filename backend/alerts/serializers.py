@@ -79,6 +79,15 @@ class NotificationProfileSerializer(serializers.ModelSerializer):
         model = NotificationProfile
         fields = ["email", "phone", "push_subscription_id"]
 
+    def validate_email(self, value):
+        from django.contrib.auth import get_user_model
+
+        if value and get_user_model().objects.filter(email__iexact=value).exclude(
+            pk=self.instance.user_id
+        ).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
+
     @transaction.atomic
     def update(self, instance, validated_data):
         user_data = validated_data.pop("user", {})
@@ -96,6 +105,13 @@ class RegistrationSerializer(serializers.ModelSerializer):
         model = get_user_model()
         fields = ["username", "email", "password"]
         extra_kwargs = {"email": {"required": True}}
+
+    def validate_email(self, value):
+        from django.contrib.auth import get_user_model
+
+        if get_user_model().objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
 
     def validate(self, attrs):
         from django.contrib.auth import get_user_model
