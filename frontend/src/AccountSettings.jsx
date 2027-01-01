@@ -11,6 +11,7 @@ export function AccountSettings({ token }) {
   const [pushError, setPushError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -85,6 +86,15 @@ export function AccountSettings({ token }) {
 
   const linkedHere = Boolean(browser?.id && browser.optedIn && profile?.push_subscription_id === browser.id);
 
+  async function copySubscription() {
+    try {
+      await navigator.clipboard.writeText(profile.push_subscription_id);
+      setCopyStatus("Subscription ID copied.");
+    } catch {
+      setCopyStatus("Select the ID and copy it manually.");
+    }
+  }
+
   return <>
     <span className="eyebrow">ACCOUNT</span>
     <h1>Contact &amp; push settings</h1>
@@ -125,6 +135,14 @@ export function AccountSettings({ token }) {
           </div>
           <small className="field-hint">An account can link one browser at a time. Unlink it before switching accounts on a shared browser.</small>
         </>}
+      <div className="subscription-details dialog-form">
+        <label htmlFor="push-subscription-id">OneSignal browser subscription ID</label>
+        <input id="push-subscription-id" readOnly value={profile?.push_subscription_id || ""}
+          placeholder="Link a browser to get an ID" onFocus={(event) => event.target.select()} />
+        {profile?.push_subscription_id && <button type="button" className="secondary-button account-unlink"
+          onClick={copySubscription}>Copy ID</button>}
+        {copyStatus && <small className="field-hint" role="status">{copyStatus}</small>}
+      </div>
       {profile?.push_subscription_id && <button className="secondary-button account-unlink" disabled={busy} onClick={unlinkBrowser}>
         Unlink account
       </button>}

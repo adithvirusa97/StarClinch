@@ -93,3 +93,17 @@ class TestSendAPITests(APITestCase):
             response = self.client.post(self.url, {"email": "ada@example.com"}, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["status"], "accepted")
+
+    @override_settings(ONESIGNAL_APP_ID="app", ONESIGNAL_REST_API_KEY="key")
+    def test_push_test_uses_signed_in_admins_linked_subscription(self):
+        from .models import NotificationProfile
+
+        subscription = "123e4567-e89b-12d3-a456-426614174000"
+        NotificationProfile.objects.create(user=self.admin, push_subscription_id=subscription)
+        self.template.channel = Channel.WEB_PUSH
+        self.template.save(update_fields=["channel"])
+        self.client.force_authenticate(user=self.admin)
+        with patch("alerts.delivery.post_json", return_value={"id": "push-id"}) as post:
+            response = self.client.post(self.url, {}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(post.call_args.args[2]["include_subscription_ids"], [subscription])

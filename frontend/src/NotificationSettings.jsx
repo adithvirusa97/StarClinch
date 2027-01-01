@@ -112,9 +112,21 @@ function TestSend({ token, template, onClose }) {
   const labels = { username: "Username for variables", email: "Recipient email", phone: "Phone in E.164 format",
     push_subscription_id: "OneSignal browser subscription ID" };
   const [form, setForm] = useState({});
+  const [linkedPush, setLinkedPush] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (template.channel !== "web_push") return;
+    let active = true;
+    api("/auth/profile/", { token }).then((profile) => {
+      if (!active || !profile.push_subscription_id) return;
+      setLinkedPush(true);
+      setForm((current) => ({ ...current, push_subscription_id: current.push_subscription_id || profile.push_subscription_id }));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [template.channel, token]);
 
   async function submit(event) {
     event.preventDefault();
@@ -138,6 +150,9 @@ function TestSend({ token, template, onClose }) {
           required={field === required || field === "phone"} placeholder={field === "phone" ? "+15551234567" : ""}
           value={form[field] || ""} onChange={(e) => setForm({ ...form, [field]: e.target.value })} />
       </React.Fragment>)}
+      {template.channel === "web_push" && <small className="field-hint">{linkedPush
+        ? "Your linked account subscription was filled in. You can replace it to test another browser."
+        : "Link your browser in Account settings to fill this ID automatically, or enter a subscription ID."}</small>}
       {error && <div className="message error" role="alert">{error}</div>}
       {success && <div className="message success" role="status">{success}</div>}
       <div className="dialog-actions">

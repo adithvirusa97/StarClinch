@@ -61,6 +61,12 @@ class TestSendSerializer(serializers.Serializer):
     def validate(self, attrs):
         channel = self.context["template"].channel
         required = {"email": "email", "whatsapp": "phone", "web_push": "push_subscription_id"}[channel]
+        if channel == "web_push" and required not in attrs and self.context.get("user"):
+            from .models import NotificationProfile
+
+            profile = NotificationProfile.objects.filter(user=self.context["user"]).first()
+            if profile and profile.push_subscription_id:
+                attrs[required] = profile.push_subscription_id
         if required not in attrs:
             raise serializers.ValidationError({required: "This field is required for this channel."})
         if "push_subscription_id" in attrs:

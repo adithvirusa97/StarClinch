@@ -96,7 +96,7 @@ class NotificationTemplateViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="test-send")
     def test_send(self, request, pk=None):
         template = self.get_object()
-        serializer = TestSendSerializer(data=request.data, context={"template": template})
+        serializer = TestSendSerializer(data=request.data, context={"template": template, "user": request.user})
         serializer.is_valid(raise_exception=True)
         recipient = serializer.validated_data
         values = {

@@ -166,3 +166,4 @@ tbody tr:last-child > * { border-bottom: 0; }
 .push-status, .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .account-actions { justify-content: flex-start; margin: 16px 0 8px; }
 .account-unlink { margin-top: 12px; }
+.subscription-details { margin-top: 16px; }
