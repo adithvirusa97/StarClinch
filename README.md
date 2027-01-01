@@ -91,7 +91,7 @@ Login and logout now send each enabled template for the corresponding trigger. P
 | Endpoint | Methods | Purpose |
 | --- | --- | --- |
 | `/api/auth/register/` | POST | Create a regular user with username, email and password |
-| `/api/auth/profile/` | GET, PATCH | Read or update the signed-in user's phone and browser subscription ID |
+| `/api/auth/profile/` | GET, PATCH | Read or update the signed-in user's email, phone and browser subscription ID |
 
 Use an E.164 phone number such as `+15551234567` and a OneSignal subscription UUID. A user needs the relevant contact information for each enabled channel. To connect another website event, call `fire_trigger("<slug>", user)` from `alerts.events` where that event occurs.
 
@@ -119,3 +119,17 @@ For WhatsApp, save the template, select **Publish**, then **Sync** until Meta ap
 4. In **Notification settings**, create and enable a Web Push template. Use **Test** with the subscription ID from OneSignal, or sign in again to fire the Login trigger after linking.
 
 The service worker is served at `/OneSignalSDKWorker.js`. Each account stores one browser subscription. Unlink the account before sharing the browser with another user. Unlinking removes the backend association; browser permission remains controlled by the browser.
+
+## Deploy
+
+The repository includes a Render Blueprint in `render.yaml` and a Vercel configuration in `frontend/vercel.json`.
+
+1. Push the repository to GitHub. In Render, create a Blueprint from the repository. Review plan availability and costs before applying it. The Blueprint defines a Django web service and PostgreSQL database.
+2. Set `CORS_ALLOWED_ORIGINS` to your Vercel frontend origin, including `https://`. Set the sandbox provider credentials and all three `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, and `DJANGO_SUPERUSER_PASSWORD` values. The startup command creates the admin if absent. Remove all three superuser variables after the first successful deployment.
+3. In Vercel, import the repository with **Root Directory** set to `frontend`. Set `VITE_API_BASE_URL` to the Render URL followed by `/api` and `VITE_ONESIGNAL_APP_ID` to the public OneSignal app ID. Deploy and update the Render CORS origin to the final frontend URL if necessary.
+4. Configure OneSignal for the deployed HTTPS origin and verify the service worker is available at `/OneSignalSDKWorker.js`. Test each provider with a permitted sandbox recipient.
+5. Check `https://<render-host>/api/health/` and sign in at the Vercel URL. Once HTTPS is confirmed, you can set `DJANGO_HSTS_SECONDS=3600` and increase it after verifying the deployment. HSTS is disabled by default to allow a staged rollout.
+
+Render runs migrations at startup. Production requires `DATABASE_URL` and a non-default Django secret. Keep provider tokens in Render environment variables and never in Vercel's public `VITE_` variables.
+
+See [the assessment demo checklist](docs/assessment-demo.md) for the final manual walkthrough. Deployment and actual message receipt require your accounts.
