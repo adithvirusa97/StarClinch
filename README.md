@@ -1,6 +1,6 @@
 # Notification System
 
-A Django and React notification administration project. The backend currently includes notification models and a health endpoint.
+A Django and React notification administration project with authenticated workspaces and channel delivery integrations.
 
 ## Run with Docker
 
@@ -12,7 +12,7 @@ docker compose up --build
 
 If port 8000 is busy, run `BACKEND_PORT=8001 docker compose up --build` and use port 8001 in the URLs below.
 
-Visit http://127.0.0.1:8000/api/health/ to check the API. The development container applies migrations on startup. SQLite data persists in the `django_data` volume.
+Open http://127.0.0.1:5173 for the React console. Visit http://127.0.0.1:8000/api/health/ to check the API. The backend applies migrations on startup. SQLite data persists in the `django_data` volume. Use the superuser command below to create an administrator.
 
 ```bash
 docker compose exec backend python manage.py createsuperuser
@@ -31,6 +31,20 @@ python -m pip install -r backend/requirements.txt
 python backend/manage.py migrate
 python backend/manage.py runserver
 ```
+
+## Frontend development without Docker
+
+With the backend running on port 8000, run
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Vite proxies `/api` to the backend. Set `VITE_API_PROXY_TARGET` to change the development target. For a deployed frontend, set `VITE_API_BASE_URL` to the backend API URL including `/api`, and set the backend's `CORS_ALLOWED_ORIGINS` to the frontend origin.
+
+Build the static frontend with `npm run build` in `frontend`. The output is in `frontend/dist`.
 
 ## Tests
 
