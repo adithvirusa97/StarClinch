@@ -198,6 +198,10 @@ function Workspace({ user, token, onLogout }) {
           </>}
         </> : page === "account" ? <AccountSettings token={token} /> : <NotificationSettings token={token} triggers={triggers} templates={templates}
           onTriggerSaved={(trigger) => setTriggers((current) => [...current, trigger])}
+          onTriggerDeleted={(id) => {
+            setTriggers((current) => current.filter((item) => item.id !== id));
+            setTemplates((current) => current.filter((item) => item.trigger !== id));
+          }}
           onTemplateDeleted={(id) => setTemplates((current) => current.filter((item) => item.id !== id))}
           onTemplateSaved={(template) => setTemplates((current) =>
             current.some((item) => item.id === template.id)

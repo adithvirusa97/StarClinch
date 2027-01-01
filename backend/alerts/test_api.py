@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
-from .models import NotificationTemplate, Trigger
+from .models import Channel, DeliveryAttempt, NotificationTemplate, Trigger
 
 
 class AdminAPITests(APITestCase):
@@ -56,6 +56,20 @@ class AdminAPITests(APITestCase):
         payload["variable_mapping"] = {"name": "username"}
         self.assertEqual(self.client.post("/api/templates/", payload, format="json").status_code, 201)
         self.assertEqual(self.client.post("/api/templates/", payload, format="json").status_code, 400)
+
+    def test_deleting_trigger_removes_templates_and_preserves_delivery_history(self):
+        self.authenticate_admin()
+        template = NotificationTemplate.objects.create(
+            trigger=self.login, channel=Channel.EMAIL, body="Hello"
+        )
+        attempt = DeliveryAttempt.objects.create(
+            template=template, channel=Channel.EMAIL, status=DeliveryAttempt.Status.ACCEPTED
+        )
+        response = self.client.delete(f"/api/triggers/{self.login.pk}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(NotificationTemplate.objects.filter(pk=template.pk).exists())
+        attempt.refresh_from_db()
+        self.assertIsNone(attempt.template_id)
 
     def test_trigger_creation_and_stable_slug(self):
         self.authenticate_admin()
