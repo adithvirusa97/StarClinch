@@ -2,6 +2,15 @@
 
 A Django and React notification administration project with authenticated workspaces and channel delivery integrations.
 
+## Live assessment demo
+
+- Frontend and notification admin: https://star-clinch-zeta.vercel.app/
+- Backend: https://signaldesk-api-cabo.onrender.com/api/health/
+
+Sign in with a staff account, then open **Notification settings**. Login and Logout are wired to website events. Each row has WhatsApp, Email and Web Push templates. Use **Account settings** to save the demo user's email and phone and link their browser. Create a local administrator with `python manage.py createsuperuser` from `backend`.
+
+The deployed email provider is Brevo. Set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY` and `BREVO_FROM_EMAIL` to the verified sender on the backend. The README's Postmark settings remain available for local alternatives.
+
 ## Run with Docker
 
 From the repository root
