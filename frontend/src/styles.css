@@ -134,6 +134,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 .cell-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .cell-actions button, .create-cell, .close-button { border: 1px solid var(--border); background: #f8faff; color: #36528e; border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 650; }
 .cell-actions button:hover, .create-cell:hover { background: #eaf0ff; }
+.cell-actions .delete-action, .danger-button { color: #a12626; border-color: #e8baba; }
+.cell-actions .delete-action:hover, .danger-button:hover { background: #fff0f0; }
 .create-cell { padding: 8px 10px; border-style: dashed; }
 .settings-dialog { border: 1px solid var(--border); border-radius: 18px; padding: 24px; color: var(--ink); width: min(480px, calc(100% - 28px)); max-height: min(90vh, 800px); box-shadow: 0 24px 75px #12213d33; }
 .settings-dialog::backdrop { background: #101c34a0; }

@@ -148,6 +148,34 @@ function TestSend({ token, template, onClose }) {
   </Modal>;
 }
 
+function DeleteTemplate({ token, template, onClose, onDeleted }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove() {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/templates/${template.id}/`, { token, method: "DELETE" });
+      onDeleted(template.id);
+      onClose();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  const channel = channels.find((item) => item.key === template.channel).name;
+  return <Modal title={`Delete ${channel} template?`}
+    subtitle="This permanently removes the local template. Published Meta templates remain in your Meta account."
+    onClose={() => { if (!busy) onClose(); }}>
+    {error && <div className="message error" role="alert">{error}</div>}
+    <div className="dialog-actions">
+      <button className="secondary-button" onClick={onClose} disabled={busy}>Cancel</button>
+      <button className="secondary-button danger-button" onClick={remove} disabled={busy}>
+        {busy ? "Deleting…" : "Delete template"}</button>
+    </div>
+  </Modal>;
+}
+
 function CreateTrigger({ token, onClose, onSaved }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -188,7 +216,7 @@ function CreateTrigger({ token, onClose, onSaved }) {
   </Modal>;
 }
 
-export function NotificationSettings({ token, triggers, templates, onTemplateSaved, onTriggerSaved }) {
+export function NotificationSettings({ token, triggers, templates, onTemplateSaved, onTriggerSaved, onTemplateDeleted }) {
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -233,6 +261,7 @@ export function NotificationSettings({ token, triggers, templates, onTemplateSav
               <div className="cell-actions">
                 <button onClick={() => setModal({ type: "edit", trigger, channel: channel.key, template })}>Edit</button>
                 <button onClick={() => setModal({ type: "test", template })}>Test</button>
+                <button className="delete-action" onClick={() => setModal({ type: "delete", template })}>Delete</button>
                 {channel.key === "whatsapp" && <button disabled={busy}
                   onClick={() => runAction(template, template.whatsapp_template_name ? "sync" : "publish")}>
                   {template.whatsapp_template_name ? "Sync" : "Publish"}</button>}
@@ -247,6 +276,8 @@ export function NotificationSettings({ token, triggers, templates, onTemplateSav
     {modal?.type === "edit" && <TemplateEditor token={token} trigger={modal.trigger} channel={modal.channel}
       template={modal.template} onClose={() => setModal(null)} onSaved={onTemplateSaved} />}
     {modal?.type === "test" && <TestSend token={token} template={modal.template} onClose={() => setModal(null)} />}
+    {modal?.type === "delete" && <DeleteTemplate token={token} template={modal.template}
+      onClose={() => setModal(null)} onDeleted={(id) => { onTemplateDeleted(id); setNotice("Template deleted."); }} />}
     {modal?.type === "trigger" && <CreateTrigger token={token} onClose={() => setModal(null)} onSaved={onTriggerSaved} />}
   </>;
 }
