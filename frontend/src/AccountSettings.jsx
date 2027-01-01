@@ -27,7 +27,7 @@ export function AccountSettings({ token }) {
   useEffect(() => {
     if (!pushConfigured) return;
     let active = true;
-    getOneSignal().then((instance) => { if (active) setSdk(instance); })
+    getOneSignal().then((instance) => { if (active) setSdk(() => instance); })
       .catch((err) => { if (active) setPushError(err.message); });
     return () => { active = false; };
   }, []);
