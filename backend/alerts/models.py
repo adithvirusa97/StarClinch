@@ -71,3 +71,11 @@ class DeliveryAttempt(models.Model):
     provider_message_id = models.CharField(max_length=255, blank=True)
     error = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class NotificationProfile(models.Model):
+    user = models.OneToOneField(
+        "auth.User", on_delete=models.CASCADE, related_name="notification_profile"
+    )
+    phone = models.CharField(max_length=16, blank=True)
+    push_subscription_id = models.UUIDField(null=True, blank=True)

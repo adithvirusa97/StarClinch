@@ -54,3 +54,40 @@ class TestSendSerializer(serializers.Serializer):
         if "push_subscription_id" in attrs:
             attrs["push_subscription_id"] = str(attrs["push_subscription_id"])
         return attrs
+
+
+class NotificationProfileSerializer(serializers.ModelSerializer):
+    phone = serializers.RegexField(
+        regex=r"^\+[1-9]\d{7,14}$", required=False, allow_blank=True
+    )
+
+    class Meta:
+        from .models import NotificationProfile
+        model = NotificationProfile
+        fields = ["phone", "push_subscription_id"]
+
+
+class RegistrationSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    class Meta:
+        from django.contrib.auth import get_user_model
+        model = get_user_model()
+        fields = ["username", "email", "password"]
+        extra_kwargs = {"email": {"required": True}}
+
+    def validate(self, attrs):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.password_validation import validate_password
+
+        user = get_user_model()(username=attrs["username"], email=attrs["email"])
+        try:
+            validate_password(attrs["password"], user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages}) from exc
+        return attrs
+
+    def create(self, validated_data):
+        from django.contrib.auth import get_user_model
+
+        return get_user_model().objects.create_user(**validated_data)

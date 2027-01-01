@@ -69,3 +69,14 @@ Copy `.env.example` to `.env` and fill in your sandbox/free-tier credentials. Co
 Send a test with `POST /api/templates/<id>/test-send/` as staff. Supply the channel's recipient in JSON, for example `{"email":"you@example.com"}`, `{"phone":"+15551234567"}`, or `{"push_subscription_id":"<uuid>"}`. An optional `username` supplies the name for placeholders. Test sends work even when the template is disabled. An accepted response means the provider accepted the request; it does not confirm receipt.
 
 Provider references: [Meta](https://www.postman.com/meta/whatsapp-business-platform/request/o65u5m5/send-message-template-text), [Postmark](https://www.postmarkapp.com/developer/api/email-api), [OneSignal](https://documentation.onesignal.com/reference/create-message).
+
+## Website events
+
+Login and logout now send each enabled template for the corresponding trigger. Provider failures are recorded and do not reject the login or logout. Delivery currently runs synchronously during the request.
+
+| Endpoint | Methods | Purpose |
+| --- | --- | --- |
+| `/api/auth/register/` | POST | Create a regular user with username, email and password |
+| `/api/auth/profile/` | GET, PATCH | Read or update the signed-in user's phone and browser subscription ID |
+
+Use an E.164 phone number such as `+15551234567` and a OneSignal subscription UUID. A user needs the relevant contact information for each enabled channel. To connect another website event, call `fire_trigger("<slug>", user)` from `alerts.events` where that event occurs.

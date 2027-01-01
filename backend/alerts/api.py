@@ -10,8 +10,12 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .delivery import deliver
-from .models import DeliveryAttempt, NotificationTemplate, Trigger
-from .serializers import NotificationTemplateSerializer, TestSendSerializer, TriggerSerializer
+from .events import fire_trigger
+from .models import DeliveryAttempt, NotificationProfile, NotificationTemplate, Trigger
+from .serializers import (
+    NotificationProfileSerializer, NotificationTemplateSerializer, RegistrationSerializer,
+    TestSendSerializer, TriggerSerializer,
+)
 
 
 class LoginView(APIView):
@@ -31,6 +35,7 @@ class LoginView(APIView):
         if user is None:
             return Response({"detail": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
         token, _ = Token.objects.get_or_create(user=user)
+        fire_trigger("login", user)
         return Response({"token": token.key, "username": user.username, "is_staff": user.is_staff})
 
 
@@ -38,13 +43,42 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        user = request.user
         request.auth.delete()
+        fire_trigger("logout", user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class MeView(APIView):
     def get(self, request):
         return Response({"username": request.user.username, "is_staff": request.user.is_staff})
+
+
+
+class RegistrationView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
+
+    def post(self, request):
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response({"username": user.username, "email": user.email}, status=201)
+
+
+class ProfileView(APIView):
+    def get(self, request):
+        profile, _ = NotificationProfile.objects.get_or_create(user=request.user)
+        return Response(NotificationProfileSerializer(profile).data)
+
+    def patch(self, request):
+        profile, _ = NotificationProfile.objects.get_or_create(user=request.user)
+        serializer = NotificationProfileSerializer(profile, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
 
 class TriggerViewSet(viewsets.ModelViewSet):
