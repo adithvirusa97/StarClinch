@@ -40,3 +40,20 @@ python manage.py test
 ```
 
 Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, and `DJANGO_ALLOWED_HOSTS` for a deployed environment. Never commit credentials.
+
+## Admin API
+
+Create a staff account with `python manage.py createsuperuser` inside `backend`, or use the Docker command above. Log in with a JSON POST to `/api/auth/login/` containing `username` and `password`. Include the returned token in the `Authorization: Token <token>` header.
+
+| Endpoint | Methods |
+| --- | --- |
+| `/api/auth/me/` | GET |
+| `/api/auth/logout/` | POST |
+| `/api/triggers/` | GET, POST |
+| `/api/triggers/<id>/` | GET, PUT, PATCH, DELETE |
+| `/api/templates/` | GET, POST |
+| `/api/templates/<id>/` | GET, PUT, PATCH, DELETE |
+
+Trigger and template management requires a staff account. Template channels are `whatsapp`, `email`, and `web_push`. Use placeholders such as `{{name}}` with a matching `variable_mapping` such as `{"name": "username"}`. Supported sources are `username`, `email`, `phone`, and `trigger_name`.
+
+Rebuild the image after dependency changes with `docker compose up --build`.
