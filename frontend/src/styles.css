@@ -150,3 +150,9 @@ tbody tr:last-child > * { border-bottom: 0; }
 .mapping-row select { width: 52%; padding: 7px; }
 .dialog-form .check-row { margin-top: 18px; }
 .dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.account-panel { max-width: 650px; }
+.account-panel-heading { display: flex; gap: 13px; align-items: center; margin-bottom: 16px; }
+.account-panel-heading .stat-icon { flex: 0 0 44px; }
+.push-status, .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-actions { justify-content: flex-start; margin: 16px 0 8px; }
+.account-unlink { margin-top: 12px; }

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { api } from "./api";
 import { Brand, Icon } from "./Icons";
 import { NotificationSettings } from "./NotificationSettings";
+import { AccountSettings } from "./AccountSettings";
 import "./styles.css";
 
 function Illustration() {
@@ -159,6 +160,9 @@ function Workspace({ user, token, onLogout }) {
         <button className={page === "overview" ? "nav-active" : ""} onClick={() => setPage("overview")}>
           <Icon name="grid" /> Overview
         </button>
+        <button className={page === "account" ? "nav-active" : ""} onClick={() => setPage("account")}>
+          <Icon name="user" /> Account settings
+        </button>
         {user.is_staff && <button className={page === "settings" ? "nav-active" : ""} onClick={() => setPage("settings")}>
           <Icon name="bell" /> Notification settings
         </button>}
@@ -168,7 +172,7 @@ function Workspace({ user, token, onLogout }) {
       </div>
     </aside>
     <main className="workspace-main">
-      <header className="workspace-header"><span>Workspace / {page === "overview" ? "Overview" : "Notification settings"}</span>
+      <header className="workspace-header"><span>Workspace / {page === "overview" ? "Overview" : page === "account" ? "Account settings" : "Notification settings"}</span>
         <button className="secondary-button" onClick={logout} disabled={busy}><Icon name="logout" size={17} /> Sign out</button>
       </header>
       <div className="workspace-content">
@@ -192,7 +196,7 @@ function Workspace({ user, token, onLogout }) {
               <button className="primary-button compact" onClick={() => setPage("settings")}>View settings <Icon name="arrow" size={18} /></button>
             </section>
           </>}
-        </> : <NotificationSettings token={token} triggers={triggers} templates={templates}
+        </> : page === "account" ? <AccountSettings token={token} /> : <NotificationSettings token={token} triggers={triggers} templates={templates}
           onTriggerSaved={(trigger) => setTriggers((current) => [...current, trigger])}
           onTemplateSaved={(template) => setTemplates((current) =>
             current.some((item) => item.id === template.id)

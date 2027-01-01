@@ -110,3 +110,12 @@ Editing the body, mapping, language or channel resets the local publication stat
 Sign in as staff and open **Notification settings**. Add a trigger or create a template in a channel cell. Edit its message and select a source for each placeholder. Use the cell checkbox to enable or disable delivery.
 
 For WhatsApp, save the template, select **Publish**, then **Sync** until Meta approves it. Enable the channel after approval. **Test** opens a recipient form for each channel. Test sends require the provider credentials and a valid recipient.
+
+## Browser push and contact settings
+
+1. Configure a OneSignal **Web Push** app for your frontend origin. For local testing, use `http://localhost:5173` and enable localhost testing in OneSignal. Deployed sites need HTTPS.
+2. Set `ONESIGNAL_APP_ID` and `ONESIGNAL_REST_API_KEY` in the root `.env` for Compose, then rebuild with `docker compose up --build`. For a standalone Vite build, set `VITE_ONESIGNAL_APP_ID` to the public app ID before building. Keep the REST API key on the backend only.
+3. Sign in, open **Account settings**, save your email and WhatsApp phone, then select **Enable & link browser** and allow notifications.
+4. In **Notification settings**, create and enable a Web Push template. Use **Test** with the subscription ID from OneSignal, or sign in again to fire the Login trigger after linking.
+
+The service worker is served at `/OneSignalSDKWorker.js`. Each account stores one browser subscription. Unlink the account before sharing the browser with another user. Unlinking removes the backend association; browser permission remains controlled by the browser.

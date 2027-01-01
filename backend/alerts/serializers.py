@@ -1,6 +1,7 @@
 from copy import copy
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import NotificationTemplate, Trigger
@@ -68,6 +69,7 @@ class TestSendSerializer(serializers.Serializer):
 
 
 class NotificationProfileSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(source="user.email", required=False, allow_blank=True)
     phone = serializers.RegexField(
         regex=r"^\+[1-9]\d{7,14}$", required=False, allow_blank=True
     )
@@ -75,7 +77,15 @@ class NotificationProfileSerializer(serializers.ModelSerializer):
     class Meta:
         from .models import NotificationProfile
         model = NotificationProfile
-        fields = ["phone", "push_subscription_id"]
+        fields = ["email", "phone", "push_subscription_id"]
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        user_data = validated_data.pop("user", {})
+        if "email" in user_data:
+            instance.user.email = user_data["email"]
+            instance.user.save(update_fields=["email"])
+        return super().update(instance, validated_data)
 
 
 class RegistrationSerializer(serializers.ModelSerializer):

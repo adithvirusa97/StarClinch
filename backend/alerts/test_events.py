@@ -64,3 +64,29 @@ class WebsiteEventTests(APITestCase):
         }, format="json")
         self.assertEqual(response.status_code, 201, response.data)
         self.assertFalse(get_user_model().objects.get(username="grace").is_staff)
+
+    def test_profile_updates_email_and_rejects_duplicate_subscription(self):
+        subscription = "123e4567-e89b-12d3-a456-426614174000"
+        self.client.force_authenticate(user=self.user)
+        response = self.client.patch("/api/auth/profile/", {
+            "email": "new@example.com", "push_subscription_id": subscription,
+        }, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+
+        other = get_user_model().objects.create_user(username="other")
+        self.client.force_authenticate(user=other)
+        response = self.client.patch("/api/auth/profile/", {
+            "push_subscription_id": subscription,
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_profile_can_unlink_browser(self):
+        self.client.force_authenticate(user=self.user)
+        self.client.patch("/api/auth/profile/", {
+            "push_subscription_id": "123e4567-e89b-12d3-a456-426614174000",
+        }, format="json")
+        response = self.client.patch("/api/auth/profile/", {"push_subscription_id": None}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data["push_subscription_id"])

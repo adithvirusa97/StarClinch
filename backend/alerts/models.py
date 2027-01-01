@@ -83,4 +83,4 @@ class NotificationProfile(models.Model):
         "auth.User", on_delete=models.CASCADE, related_name="notification_profile"
     )
     phone = models.CharField(max_length=16, blank=True)
-    push_subscription_id = models.UUIDField(null=True, blank=True)
+    push_subscription_id = models.UUIDField(null=True, blank=True, unique=True)
