@@ -150,6 +150,13 @@ tbody tr:last-child > * { border-bottom: 0; }
 .mapping-row select { width: 52%; padding: 7px; }
 .dialog-form .check-row { margin-top: 18px; }
 .dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.dialog-actions .primary-button, .dialog-actions .secondary-button {
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 9px 13px;
+  font-size: 14px;
+}
 .account-panel { max-width: 650px; }
 .account-panel-heading { display: flex; gap: 13px; align-items: center; margin-bottom: 16px; }
 .account-panel-heading .stat-icon { flex: 0 0 44px; }
