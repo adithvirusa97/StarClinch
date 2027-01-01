@@ -23,7 +23,7 @@ class DeliveryTests(TestCase):
             trigger=self.trigger, channel=channel, subject="Hi {{name}}",
             body="Welcome {{name}} ({{address}}), {{name}}",
             variable_mapping={"name": "username", "address": "email"},
-            whatsapp_template_name="login_v1",
+            whatsapp_template_name="login_v1", whatsapp_status="APPROVED",
         )
 
     def test_email_payload_and_audit(self):

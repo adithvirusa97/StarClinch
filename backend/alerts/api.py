@@ -9,9 +9,10 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .delivery import deliver
+from .delivery import DeliveryError, deliver
 from .events import fire_trigger
-from .models import DeliveryAttempt, NotificationProfile, NotificationTemplate, Trigger
+from .whatsapp_templates import publish_template, sync_template
+from .models import Channel, DeliveryAttempt, NotificationProfile, NotificationTemplate, Trigger
 from .serializers import (
     NotificationProfileSerializer, NotificationTemplateSerializer, RegistrationSerializer,
     TestSendSerializer, TriggerSerializer,
@@ -110,3 +111,27 @@ class NotificationTemplateViewSet(viewsets.ModelViewSet):
             "provider_message_id": attempt.provider_message_id, "error": attempt.error,
         }
         return Response(response, status=200 if attempt.status == DeliveryAttempt.Status.ACCEPTED else 502)
+
+    @action(detail=True, methods=["post"], url_path="publish-whatsapp")
+    def publish_whatsapp(self, request, pk=None):
+        template = self.get_object()
+        if template.channel != Channel.WHATSAPP:
+            return Response({"detail": "This is not a WhatsApp template."}, status=400)
+        if template.whatsapp_template_name:
+            return Response({"detail": "Already published. Sync its status or edit the body."}, status=409)
+        try:
+            publish_template(template)
+        except DeliveryError as exc:
+            return Response({"detail": str(exc)}, status=502)
+        return Response(self.get_serializer(template).data)
+
+    @action(detail=True, methods=["post"], url_path="sync-whatsapp")
+    def sync_whatsapp(self, request, pk=None):
+        template = self.get_object()
+        if template.channel != Channel.WHATSAPP or not template.whatsapp_template_name:
+            return Response({"detail": "Publish a WhatsApp template first."}, status=400)
+        try:
+            sync_template(template)
+        except DeliveryError as exc:
+            return Response({"detail": str(exc)}, status=502)
+        return Response(self.get_serializer(template).data)

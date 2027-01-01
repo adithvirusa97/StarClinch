@@ -23,9 +23,9 @@ class NotificationTemplateSerializer(serializers.ModelSerializer):
         fields = [
             "id", "trigger", "channel", "subject", "body", "enabled",
             "variable_mapping", "whatsapp_template_name", "whatsapp_language",
-            "updated_at",
+            "whatsapp_status", "updated_at",
         ]
-        read_only_fields = ["updated_at"]
+        read_only_fields = ["updated_at", "whatsapp_template_name", "whatsapp_status"]
 
     def validate(self, attrs):
         candidate = copy(self.instance) if self.instance else NotificationTemplate()
@@ -38,6 +38,17 @@ class NotificationTemplateSerializer(serializers.ModelSerializer):
                 exc.message_dict if hasattr(exc, "message_dict") else exc.messages
             ) from exc
         return attrs
+
+    def update(self, instance, validated_data):
+        content_fields = ("body", "variable_mapping", "whatsapp_language", "channel")
+        changed = any(
+            field in validated_data and validated_data[field] != getattr(instance, field)
+            for field in content_fields
+        )
+        if changed:
+            validated_data["whatsapp_template_name"] = ""
+            validated_data["whatsapp_status"] = "DRAFT"
+        return super().update(instance, validated_data)
 
 
 class TestSendSerializer(serializers.Serializer):

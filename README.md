@@ -62,7 +62,7 @@ Rebuild the image after dependency changes with `docker compose up --build`.
 
 Copy `.env.example` to `.env` and fill in your sandbox/free-tier credentials. Compose passes them to Django. For a non-Docker run, export the same variables in your shell before starting Django.
 
-- WhatsApp requires a test phone number ID, temporary access token and an approved template. Set the template's `whatsapp_template_name` and `whatsapp_language` to match Meta. Body placeholders map to positional parameters in first-appearance order.
+- WhatsApp requires a test phone number ID, temporary access token and WhatsApp Business Account ID (`WHATSAPP_BUSINESS_ACCOUNT_ID`). Publish and sync the template through the admin API. Body placeholders map to positional parameters in first-appearance order.
 - Postmark requires a server token and verified sender email.
 - OneSignal requires a web app ID, REST API key and the recipient's browser subscription ID.
 
@@ -80,3 +80,13 @@ Login and logout now send each enabled template for the corresponding trigger. P
 | `/api/auth/profile/` | GET, PATCH | Read or update the signed-in user's phone and browser subscription ID |
 
 Use an E.164 phone number such as `+15551234567` and a OneSignal subscription UUID. A user needs the relevant contact information for each enabled channel. To connect another website event, call `fire_trigger("<slug>", user)` from `alerts.events` where that event occurs.
+
+## WhatsApp template approval
+
+Create a WhatsApp template with a body and optional named placeholders, leaving the subject blank. Set `whatsapp_language` to a Meta language code such as `en_US`.
+
+- `POST /api/templates/<id>/publish-whatsapp/` submits a utility text template to Meta.
+- `POST /api/templates/<id>/sync-whatsapp/` refreshes its approval status.
+- Once `whatsapp_status` is `APPROVED`, use test send or enable the template.
+
+Editing the body, mapping, language or channel resets the local publication state. Publishing again creates a new Meta template version. Older remote templates remain in the Meta account. Meta may reject templates or require additional account permissions.

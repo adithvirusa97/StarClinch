@@ -31,6 +31,7 @@ class NotificationTemplate(models.Model):
     variable_mapping = models.JSONField(default=dict, blank=True)
     whatsapp_template_name = models.CharField(max_length=512, blank=True)
     whatsapp_language = models.CharField(max_length=20, default="en_US")
+    whatsapp_status = models.CharField(max_length=32, default="DRAFT")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -41,6 +42,10 @@ class NotificationTemplate(models.Model):
 
     def clean(self):
         super().clean()
+        if self.channel == Channel.WHATSAPP and self.subject:
+            raise ValidationError({"subject": "WhatsApp text templates use the body only."})
+        if not re.fullmatch(r"[a-z]{2,3}(?:_[A-Z]{2})?", self.whatsapp_language):
+            raise ValidationError({"whatsapp_language": "Use a language code such as en_US."})
         mapping = self.variable_mapping
         if not isinstance(mapping, dict) or any(
             not isinstance(key, str)

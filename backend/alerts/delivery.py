@@ -30,6 +30,17 @@ def post_json(url, headers, payload):
         raise DeliveryError("Could not reach the provider or read its response.") from exc
 
 
+def get_json(url, headers):
+    request = Request(url, headers={"Accept": "application/json", **headers})
+    try:
+        with urlopen(request, timeout=10) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        raise DeliveryError(f"Provider returned HTTP {exc.code}.") from exc
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        raise DeliveryError("Could not reach the provider or read its response.") from exc
+
+
 def render(template, values):
     def replace(match):
         key = match.group(1)
@@ -65,8 +76,8 @@ def send_whatsapp(template, recipient, subject, body, values):
         raise DeliveryError("WhatsApp is not configured.")
     if not recipient.get("phone"):
         raise DeliveryError("A phone recipient is required.")
-    if not template.whatsapp_template_name:
-        raise DeliveryError("An approved WhatsApp template name is required.")
+    if not template.whatsapp_template_name or template.whatsapp_status != "APPROVED":
+        raise DeliveryError("An approved WhatsApp template is required.")
     # Meta's positional parameters follow the order of first appearance in the body.
     keys = list(dict.fromkeys(PLACEHOLDER.findall(template.body)))
     components = []
