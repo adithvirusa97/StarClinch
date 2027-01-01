@@ -12,7 +12,7 @@ export async function api(path, { token, method = "GET", body } = {}) {
   });
   const data = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {
-    const message = data?.detail || (data && Object.entries(data)
+    const message = data?.detail || data?.error || (data && Object.entries(data)
       .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : value}`).join(" · "));
     const error = new Error(message || `Request failed (${response.status}).`);
     error.status = response.status;

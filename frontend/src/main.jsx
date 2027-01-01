@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
 import { Brand, Icon } from "./Icons";
+import { NotificationSettings } from "./NotificationSettings";
 import "./styles.css";
 
 function Illustration() {
@@ -120,12 +121,6 @@ function AuthScreen({ onLogin }) {
   </div>;
 }
 
-const channels = [
-  { key: "whatsapp", name: "WhatsApp", icon: "chat" },
-  { key: "email", name: "Email", icon: "mail" },
-  { key: "web_push", name: "Web Push", icon: "monitor" },
-];
-
 function Workspace({ user, token, onLogout }) {
   const [page, setPage] = useState("overview");
   const [triggers, setTriggers] = useState([]);
@@ -197,23 +192,12 @@ function Workspace({ user, token, onLogout }) {
               <button className="primary-button compact" onClick={() => setPage("settings")}>View settings <Icon name="arrow" size={18} /></button>
             </section>
           </>}
-        </> : <>
-          <span className="eyebrow">ADMINISTRATION</span>
-          <h1>Notification settings</h1>
-          <p className="lead">Review templates by trigger and channel.</p>
-          <div className="panel table-wrap"><table>
-            <thead><tr><th>Trigger</th>{channels.map((c) => <th key={c.key}>{c.name}</th>)}</tr></thead>
-            <tbody>{triggers.map((trigger) => <tr key={trigger.id}>
-              <th>{trigger.name}</th>
-              {channels.map((channel) => {
-                const template = templates.find((t) => t.trigger === trigger.id && t.channel === channel.key);
-                return <td key={channel.key}><span className={`badge ${template?.enabled ? "badge-on" : ""}`}>
-                  {template ? template.enabled ? "Enabled" : "Disabled" : "Not created"}
-                </span></td>;
-              })}
-            </tr>)}</tbody>
-          </table></div>
-        </>}
+        </> : <NotificationSettings token={token} triggers={triggers} templates={templates}
+          onTriggerSaved={(trigger) => setTriggers((current) => [...current, trigger])}
+          onTemplateSaved={(template) => setTemplates((current) =>
+            current.some((item) => item.id === template.id)
+              ? current.map((item) => item.id === template.id ? template : item)
+              : [...current, template])} />}
       </div>
     </main>
   </div>;

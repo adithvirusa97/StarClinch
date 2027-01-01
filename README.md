@@ -104,3 +104,9 @@ Create a WhatsApp template with a body and optional named placeholders, leaving 
 - Once `whatsapp_status` is `APPROVED`, use test send or enable the template.
 
 Editing the body, mapping, language or channel resets the local publication state. Publishing again creates a new Meta template version. Older remote templates remain in the Meta account. Meta may reject templates or require additional account permissions.
+
+## Notification settings in the console
+
+Sign in as staff and open **Notification settings**. Add a trigger or create a template in a channel cell. Edit its message and select a source for each placeholder. Use the cell checkbox to enable or disable delivery.
+
+For WhatsApp, save the template, select **Publish**, then **Sync** until Meta approves it. Enable the channel after approval. **Test** opens a recipient form for each channel. Test sends require the provider credentials and a valid recipient.
